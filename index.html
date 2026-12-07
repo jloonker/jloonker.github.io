@@ -202,19 +202,19 @@ a.fw-card:hover .fw-meta h3{color:var(--cobalt)}
 .multi .price{font-size:30px}
 @media (max-width:860px){.ws{grid-template-columns:1fr;gap:28px}.ws-flyer,.ws-body{grid-column:1 / -1}.ws-flyer{max-width:520px;width:100%;justify-self:center}}
 @media (prefers-reduced-motion:reduce){.ws-flyer,.ws-flyer:hover{transition:none;transform:none}}
-/* Past workshops: grayed out, not clickable, with a "Sold out" stamp when soldOut is set */
+/* Past workshops: a carousel like Featured work, flyers grayed out, "Sold out" stamp when soldOut is set */
 .ws-past-wrap{margin-top:clamp(56px,7vw,96px)}
 .ws-past-wrap[hidden]{display:none}
-.ws-past-wrap .label{margin-bottom:24px}
-.ws-past-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:clamp(24px,3vw,36px)}
-.ws-past{color:var(--grey);max-width:320px}
-.ws-past .pf{position:relative;aspect-ratio:4 / 5;overflow:hidden;background:#e9e7e1;border:1px solid var(--line)}
-.ws-past .pf img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(.9);opacity:.5}
-.ws-past .pf .ph-date{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:800 64px/.9 var(--display);font-stretch:118%;opacity:.4}
-.ws-past .stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);padding:10px 18px;border:2px solid var(--ink);background:rgba(255,255,255,.88);color:var(--ink);font:800 20px/1 var(--display);font-stretch:118%;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.ws-past .ws-when{color:var(--grey);margin-top:16px;font-size:13px}
-.ws-past h3{font-size:clamp(22px,2vw,28px);margin-top:8px;color:var(--grey)}
-.ws-past p{margin:6px 0 0;font-size:14px}
+.ws-past-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}
+.ws-past-head .fw-btn{width:44px;height:44px;font-size:18px}
+.ws-past-track{--fw-h:clamp(300px,32vw,420px)}
+.ws-past-card{cursor:default}
+.ws-past-card .fw-photo{position:relative}
+.ws-past-card .fw-photo img{filter:grayscale(1) contrast(.9);opacity:.5}
+.ws-past-card .ph-date{position:absolute;inset:0;display:grid;place-content:center;font:800 64px/.9 var(--display);font-stretch:118%;opacity:.4}
+.ws-past-card .stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);padding:10px 18px;border:2px solid var(--ink);background:rgba(255,255,255,.88);color:var(--ink);font:800 20px/1 var(--display);font-stretch:118%;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.ws-past-card .fw-meta{border-bottom-color:var(--line)}
+.ws-past-card .fw-meta h3{color:var(--grey)}
 
 /* Join */
 .join{background:var(--cobalt);color:#fff}
@@ -414,8 +414,14 @@ const FEATURED = [
     <div class="sec-head"><div class="label">Workshops</div><h2>Upcoming workshops</h2></div>
     <div class="ws-list" id="wsList"></div>
     <div class="ws-past-wrap" id="wsPastWrap" hidden>
-      <div class="label">Past workshops</div>
-      <div class="ws-past-list" id="wsPast"></div>
+      <div class="ws-past-head">
+        <div class="label">Past workshops</div>
+        <div class="fw-nav">
+          <button class="fw-btn" id="wpPrev" type="button" aria-label="Previous">←</button>
+          <button class="fw-btn" id="wpNext" type="button" aria-label="Next">→</button>
+        </div>
+      </div>
+      <div class="fw-track ws-past-track" id="wsPast" tabindex="0" aria-label="Past workshops"></div>
     </div>
   </div>
 </section>
@@ -573,22 +579,40 @@ wsList.innerHTML = UPCOMING.length ? UPCOMING.map(w => `
   </article>`).join("")
   : `<p class="ws-empty">No classes on the calendar right now. <a href="/join" data-section="join">Join the mailing list</a> to hear about the next one first.</p>`;
 
-// Past workshops, newest first
-const PAST = WORKSHOPS.filter(w => !isUpcoming(w)).reverse();
+// Past workshops, newest first, as a sliding carousel (same style as Featured work)
+const wsDate = w => new Date(`${w.mon} ${Number(w.day)}, ${w.year}`).getTime() || 0;
+const PAST = WORKSHOPS.filter(w => !isUpcoming(w)).sort((a, b) => wsDate(b) - wsDate(a));
 if (PAST.length) {
-  $("#wsPast").innerHTML = PAST.map(w => `
-  <article class="ws-past">
-    <div class="pf">
+  const track = $("#wsPast");
+  track.innerHTML = PAST.map(w => `
+  <article class="fw-card ws-past-card" style="--r:.8">
+    <div class="fw-photo">
       ${w.flyer
-        ? `<img src="${esc(w.flyerSmall || w.flyer)}" alt="${esc(w.title)} flyer (past workshop)" width="1080" height="1350" loading="lazy" decoding="async">`
+        ? `<img src="${esc(w.flyerSmall || w.flyer)}" alt="${esc(w.title)} flyer (past workshop)" loading="lazy" decoding="async">`
         : `<span class="ph-date">${esc(w.day || "")}</span>`}
       ${w.soldOut ? `<span class="stamp">Sold out</span>` : ""}
     </div>
-    <div class="ws-when">${esc(whenText(w))}</div>
-    <h3>${esc(w.title)}</h3>
-    <p>${esc(w.place)}${w.soldOut ? " · Sold out. Thank you to everyone who came!" : ""}</p>
+    <div class="fw-meta">
+      <div class="fw-top"><h3>${esc(w.title)}</h3><time>${esc(w.mon)} ${Number(w.day)}, ${esc(w.year)}</time></div>
+      <p>${esc(w.place)}${w.soldOut ? " · Sold out. Thank you to everyone who came!" : ""}</p>
+    </div>
   </article>`).join("");
   $("#wsPastWrap").hidden = false;
+  const prev = $("#wpPrev"), next = $("#wpNext");
+  const step = () => { const c = track.querySelector(".fw-card"); return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth; };
+  const update = () => {
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+  };
+  prev.addEventListener("click", () => track.scrollBy({left: -step(), behavior: "smooth"}));
+  next.addEventListener("click", () => track.scrollBy({left: step(), behavior: "smooth"}));
+  track.addEventListener("scroll", update, {passive: true});
+  window.addEventListener("resize", update);
+  track.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { e.preventDefault(); next.click(); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); prev.click(); }
+  });
+  update();
 }
 
 // Ticket modal: details, then hand off to Stripe Checkout (collects info + payment, then returns to thanks.html)
