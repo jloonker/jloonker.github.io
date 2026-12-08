@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Private page: only shared by link with people who came to class. Not linked anywhere on the site. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Class feedback · jai.dance</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5f4f0;--white:#fff;--ink:#111;--grey:#6e6c67;--line:#dedbd3;--cobalt:#5b5ef0;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+nav{border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;height:72px}
+.mark{font:800 22px/1 var(--display);font-stretch:118%;letter-spacing:-.03em;text-decoration:none}
+.mark span{color:var(--cobalt)}
+main{padding:clamp(48px,8vw,96px) 0}
+.label{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt)}
+h1{font:800 clamp(52px,9vw,112px)/.95 var(--display);font-stretch:118%;letter-spacing:-.03em;margin:16px 0 0}
+h1 span{color:var(--cobalt)}
+.lede{font-size:clamp(18px,1.8vw,21px);color:#2b2a28;max-width:48ch;margin:20px 0 0}
+.card{background:var(--white);border:1px solid var(--line);margin-top:40px;padding:clamp(20px,4vw,32px)}
+fieldset{border:0;margin:0;padding:24px 0;border-bottom:1px solid var(--line)}
+fieldset:first-of-type{padding-top:0}
+legend{float:left;width:100%}
+fieldset > :not(legend){clear:both}
+legend,.q{display:block;padding:0;font:700 20px/1.25 var(--display);font-stretch:108%;margin:0 0 14px}
+.opt{font:400 14px var(--body);color:var(--grey);margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;justify-content:center;min-width:52px;padding:12px 18px;border:1.5px solid var(--line);font-weight:600;font-size:15px;cursor:pointer;transition:border-color .15s,background .15s,color .15s;user-select:none}
+.chips span:hover{border-color:var(--ink)}
+.chips input:checked + span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chips input:focus-visible + span{outline:2px solid var(--cobalt);outline-offset:3px}
+.rate{display:inline-block}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--grey);margin-top:8px}
+textarea{width:100%;min-height:110px;font:inherit;font-size:17px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);padding:12px 14px;resize:vertical;border-radius:0}
+textarea:focus,input:focus{outline:none;border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.two label{display:block;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
+.two input{width:100%;font:inherit;font-size:18px;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--line);padding:10px 0;border-radius:0}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:16px;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:4px;accent-color:var(--cobalt)}
+.hint{font-size:15px;color:var(--grey);margin:-6px 0 14px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--body);padding:16px 22px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.btn:hover{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn[disabled]{opacity:.5;cursor:wait}
+.msg{margin:14px 0 0;min-height:1.6em;font-size:15px}
+.msg.err{color:#b3261e}
+.done{display:none}
+.done.show{display:block}
+.foot{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:15px;color:var(--grey)}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="mark" href="/">jai<span>.</span>dance</a></div></nav>
+<main><div class="wrap">
+  <div class="label" id="classLabel">Class feedback</div>
+  <h1>How was class<span>?</span></h1>
+  <p class="lede">Thank you for dancing with me. Tell me what worked and what to change. It takes about two minutes, and every answer helps make the next class better.</p>
+
+  <form class="card" id="fbForm" novalidate>
+    <fieldset>
+      <legend>Overall, how was the class?</legend>
+      <div class="rate"><div class="chips" role="radiogroup">
+        <label><input type="radio" name="rating" value="1"><span>1</span></label>
+        <label><input type="radio" name="rating" value="2"><span>2</span></label>
+        <label><input type="radio" name="rating" value="3"><span>3</span></label>
+        <label><input type="radio" name="rating" value="4"><span>4</span></label>
+        <label><input type="radio" name="rating" value="5"><span>5</span></label>
+      </div>
+      <div class="scale"><span>Not great</span><span>Loved it</span></div></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>How was the pace?</legend>
+      <div class="chips">
+        <label><input type="radio" name="pace" value="Too slow"><span>Too slow</span></label>
+        <label><input type="radio" name="pace" value="About right"><span>About right</span></label>
+        <label><input type="radio" name="pace" value="Too fast"><span>Too fast</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <label class="q" for="liked">What did you like most?<span class="opt">Optional</span></label>
+      <p class="hint">Tell me what to keep doing.</p>
+      <textarea id="liked" maxlength="2000"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <label class="q" for="change">What should I change next time?<span class="opt">Optional</span></label>
+      <p class="hint">The choreography, how I taught it, the space, the timing — anything goes.</p>
+      <textarea id="change" maxlength="2000"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Which class level would you join next?<span class="opt">Optional</span></legend>
+      <div class="chips">
+        <label><input type="radio" name="level" value="Beginner"><span>Beginner</span></label>
+        <label><input type="radio" name="level" value="Intermediate"><span>Intermediate</span></label>
+        <label><input type="radio" name="level" value="Mixed levels"><span>Mixed levels is great</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Would you come to another class?</legend>
+      <div class="chips">
+        <label><input type="radio" name="again" value="Yes"><span>Yes</span></label>
+        <label><input type="radio" name="again" value="Maybe"><span>Maybe</span></label>
+        <label><input type="radio" name="again" value="No"><span>No</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <label class="q" for="other">Anything else?<span class="opt">Optional</span></label>
+      <textarea id="other" maxlength="2000"></textarea>
+    </fieldset>
+
+    <fieldset style="border-bottom:0">
+      <legend>Your name and email<span class="opt">Optional. Leave blank to stay anonymous.</span></legend>
+      <div class="two">
+        <div><label for="name">Name</label><input id="name" autocomplete="name" maxlength="100"></div>
+        <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="200"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="optin"> Add me to the mailing list for new class dates.</label>
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+    </fieldset>
+
+    <button class="btn" type="submit" id="sendBtn">Send feedback <span aria-hidden="true">→</span></button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+
+  <section class="card done" id="done" aria-live="polite">
+    <div class="label">Got it</div>
+    <h2 style="font:800 clamp(32px,4vw,48px)/1 var(--display);font-stretch:118%;letter-spacing:-.03em;margin:12px 0 0">Thank you<span style="color:var(--cobalt)">.</span></h2>
+    <p>I read every response. See you at the next class!</p>
+    <p class="dim" style="color:var(--grey);font-size:15px">Want to say more? DM me on Instagram at <a href="https://www.instagram.com/jai.dance/">@jai.dance</a>.</p>
+  </section>
+
+  <p class="foot">You can also reply to my email or message <a href="https://www.instagram.com/jai.dance/">@jai.dance</a> on Instagram. <a href="/">Back to jai.dance</a></p>
+</div></main>
+
+<script>
+// Answers go to the "Feedback" tab of the jai.dance mailing list Google Sheet,
+// through the same Apps Script web app as the mailing list (apps-script/mailing-list.gs).
+// Leave FEEDBACK_URL "" to keep the form closed.
+const FEEDBACK_URL = "";
+
+// Which class this feedback is for. Share /feedback?class=<id> to collect feedback for a later class.
+const CLASSES = {
+  "bollywood-hiphop-2026-12-06": "Bollywood Hip Hop · Dec 6, 2026"
+};
+const DEFAULT_CLASS = "bollywood-hiphop-2026-12-06";
+const classId = CLASSES[new URLSearchParams(location.search).get("class")] ? new URLSearchParams(location.search).get("class") : DEFAULT_CLASS;
+document.getElementById("classLabel").textContent = "Class feedback · " + CLASSES[classId];
+
+const $ = s => document.querySelector(s);
+const pick = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
+const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+$("#fbForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#msg"), btn = $("#sendBtn");
+  const d = {
+    kind: "feedback",
+    classId, className: CLASSES[classId],
+    rating: pick("rating"), pace: pick("pace"), level: pick("level"), again: pick("again"),
+    liked: $("#liked").value.trim(), change: $("#change").value.trim(), other: $("#other").value.trim(),
+    name: $("#name").value.trim(), email: $("#email").value.trim(), optin: $("#optin").checked,
+    website: $("#website").value
+  };
+  const err = t => { msg.className = "msg err"; msg.textContent = t; };
+  if (!d.rating) return err("Pick an overall rating from 1 to 5.");
+  if (d.email && !emailOk(d.email)) return err("That email doesn't look right. Fix it or leave it blank.");
+  if (d.optin && (!d.name || !d.email)) return err("Add your name and email to join the mailing list.");
+  if (!FEEDBACK_URL) return err("Feedback opens soon. For now, reply to my email or DM @jai.dance on Instagram.");
+
+  btn.disabled = true; msg.className = "msg"; msg.textContent = "Sending…";
+  try {
+    // Spam trap: people never see the "website" field; bots fill it in.
+    if (!d.website) {
+      // text/plain avoids a CORS preflight; Apps Script can't send CORS headers, so the response is opaque.
+      await fetch(FEEDBACK_URL, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(d)});
+    }
+    $("#fbForm").style.display = "none";
+    $("#done").classList.add("show");
+    $("#done").scrollIntoView({behavior: "smooth", block: "center"});
+  } catch (_) {
+    btn.disabled = false;
+    msg.className = "msg err";
+    msg.innerHTML = `Something went wrong. Please try again, or DM <a href="https://www.instagram.com/jai.dance/">@jai.dance</a> on Instagram.`;
+  }
+});
+</script>
+</body>
+</html>
