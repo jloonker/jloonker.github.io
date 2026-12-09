@@ -36,6 +36,7 @@ h1 span{color:var(--cobalt)}
 fieldset[hidden]{display:none}
 fieldset{border:0;margin:0;padding:24px 0;border-bottom:1px solid var(--line)}
 fieldset:first-of-type{padding-top:0}
+fieldset:last-of-type{border-bottom:0}
 legend{float:left;width:100%}
 fieldset > :not(legend){clear:both}
 legend,.q{display:block;padding:0;font:700 20px/1.25 var(--display);font-stretch:108%;margin:0 0 14px}
@@ -78,6 +79,16 @@ textarea:focus,input:focus{outline:none;border-color:var(--ink)}
 
   <form class="card" id="fbForm" novalidate>
     <fieldset>
+      <legend>Your name and email<span class="opt">Leave blank to stay anonymous.</span></legend>
+      <div class="two">
+        <div><label for="name">Name</label><input id="name" autocomplete="name" maxlength="100"></div>
+        <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="200"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="optin"> Add me to the mailing list for new class dates.</label>
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+    </fieldset>
+
+    <fieldset>
       <legend>Overall, how was the class?</legend>
       <div class="rate"><div class="chips" role="radiogroup">
         <label><input type="radio" name="rating" value="1"><span>1</span></label>
@@ -88,7 +99,6 @@ textarea:focus,input:focus{outline:none;border-color:var(--ink)}
       </div>
       <div class="scale"><span>Not great</span><span>Loved it</span></div></div>
     </fieldset>
-
 
     <fieldset>
       <label class="q" for="liked">What did you like most?</label>
@@ -123,16 +133,6 @@ textarea:focus,input:focus{outline:none;border-color:var(--ink)}
     <fieldset>
       <label class="q" for="other">Anything else?</label>
       <textarea id="other" maxlength="2000"></textarea>
-    </fieldset>
-
-    <fieldset style="border-bottom:0">
-      <legend>Your name and email<span class="opt">Leave blank to stay anonymous.</span></legend>
-      <div class="two">
-        <div><label for="name">Name</label><input id="name" autocomplete="name" maxlength="100"></div>
-        <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="200"></div>
-      </div>
-      <label class="check"><input type="checkbox" id="optin"> Add me to the mailing list for new class dates.</label>
-      <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
     </fieldset>
 
     <button class="btn" type="submit" id="sendBtn">Send feedback <span aria-hidden="true">→</span></button>
