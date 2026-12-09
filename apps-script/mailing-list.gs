@@ -59,40 +59,62 @@ function saveSignup(d) {
 }
 
 // Class feedback from jai.dance/feedback → "Feedback" tab.
+// Columns follow the order of the questions on the form.
 const FEEDBACK_SHEET = "Feedback";
-const FEEDBACK_HEADERS = ["Submitted", "Class", "Overall (1-5)", "Pace", "Liked most", "Change next time",
-  "Level wanted next", "Come again?", "Anything else", "Name", "Email", "Joined mailing list"];
+const FEEDBACK_HEADERS = ["Submitted", "Name", "Email", "Class", "Overall (1-5)", "Liked most",
+  "Change next time", "Come again?", "Level interested in", "Anything else"];
 
 function saveFeedback(d) {
   const oneOf = function (v, list) { return list.indexOf(v) >= 0 ? v : ""; };
   // Every question is optional, but skip completely empty submissions.
   const rating = oneOf(String(d.rating), ["1", "2", "3", "4", "5"]);
-  if (!rating && !d.pace && !d.level && !d.again && !clean(d.liked, 1) && !clean(d.change, 1) && !clean(d.other, 1)) {
+  const again = oneOf(d.again, ["Yes", "Maybe", "No"]);
+  if (!rating && !again && !d.level && !clean(d.liked, 1) && !clean(d.change, 1) && !clean(d.other, 1)) {
     return ContentService.createTextOutput("invalid");
   }
   let email = clean(d.email, 200);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) email = "";
-  const name = clean(d.name, 100);
-  const optin = !!d.optin && !!name && !!email;
 
   const sheet = getTab(FEEDBACK_SHEET, FEEDBACK_HEADERS);
   sheet.appendRow([
     new Date(),
+    clean(d.name, 100),
+    email,
     clean(d.className, 100),
     rating ? Number(rating) : "",
-    oneOf(d.pace, ["Too slow", "About right", "Too fast"]),
     clean(d.liked, 2000),
     clean(d.change, 2000),
+    again,
     oneOf(d.level, ["Beginner", "Intermediate", "Mixed levels"]),
-    oneOf(d.again, ["Yes", "Maybe", "No"]),
-    clean(d.other, 2000),
-    name,
-    email,
-    optin ? "Yes" : ""
+    clean(d.other, 2000)
   ]);
-  // "Add me to the mailing list" → also save to Signups (duplicates are skipped there).
-  if (optin) saveSignup({name: name, email: email});
   return ContentService.createTextOutput("ok");
+}
+
+// One-time: rearrange the Feedback tab to FEEDBACK_HEADERS, keeping every existing answer.
+// Columns that are no longer on the form (Pace, Joined mailing list) are dropped only if empty;
+// if they hold answers, they're kept at the end so nothing is lost.
+function migrateFeedbackColumns() {
+  const sheet = getTab(FEEDBACK_SHEET, FEEDBACK_HEADERS);
+  const data = sheet.getDataRange().getValues();
+  const old = data[0].map(String);
+  const rename = {"Level wanted next": "Level interested in"};
+  const idx = {};
+  old.forEach(function (h, i) { idx[rename[h] || h] = i; });
+  const extra = old.filter(function (h) {
+    const key = rename[h] || h;
+    if (FEEDBACK_HEADERS.indexOf(key) >= 0 || !h) return false;
+    return data.slice(1).some(function (r) { return r[old.indexOf(h)] !== ""; });
+  });
+  const headers = FEEDBACK_HEADERS.concat(extra);
+  const rows = data.slice(1).map(function (r) {
+    return headers.map(function (h) { return idx[h] === undefined ? "" : r[idx[h]]; });
+  });
+  sheet.clearContents();
+  sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
+  if (rows.length) sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  sheet.setFrozenRows(1);
+  Logger.log("Columns: " + headers.join(" | ") + " — rows kept: " + rows.length);
 }
 
 function getTab(tabName, headers) {
