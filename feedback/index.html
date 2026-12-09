@@ -28,18 +28,16 @@ nav .wrap{display:flex;align-items:center;height:72px}
 .mark span{color:var(--cobalt)}
 main{padding:clamp(48px,8vw,96px) 0}
 .label{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cobalt)}
-h1{font:800 clamp(52px,9vw,112px)/.95 var(--display);font-stretch:118%;letter-spacing:-.03em;margin:16px 0 0}
+h1{font:800 clamp(52px,9vw,112px)/.95 var(--display);font-stretch:118%;letter-spacing:-.03em;margin:14px 0 0}
 h1 span{color:var(--cobalt)}
-.note{font-size:15px;color:var(--grey);margin:12px 0 0}
-.lede{font-size:clamp(18px,1.8vw,21px);color:#2b2a28;max-width:48ch;margin:20px 0 0}
-.card{background:var(--white);border:1px solid var(--line);margin-top:40px;padding:clamp(20px,4vw,32px)}
+.lede{font-size:clamp(18px,1.8vw,21px);line-height:1.5;color:#2b2a28;max-width:34em;margin:28px 0 0;text-wrap:pretty}
+.note{font-size:15px;color:var(--grey);margin:10px 0 0;text-wrap:pretty}
+.card{background:var(--white);border:1px solid var(--line);margin-top:48px;padding:clamp(24px,5vw,44px)}
 fieldset[hidden]{display:none}
-fieldset{border:0;margin:0;padding:24px 0;border-bottom:1px solid var(--line)}
-fieldset:first-of-type{padding-top:0}
-fieldset:last-of-type{border-bottom:0}
+fieldset{border:0;margin:0;padding:0 0 40px}
 legend{float:left;width:100%}
 fieldset > :not(legend){clear:both}
-legend,.q{display:block;padding:0;font:700 20px/1.25 var(--display);font-stretch:108%;margin:0 0 14px}
+legend,.q{display:block;padding:0;font:700 20px/1.25 var(--display);font-stretch:108%;margin:0 0 14px;text-wrap:pretty}
 .opt{font:400 14px var(--body);color:var(--grey);margin-left:6px}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chips label{position:relative}
@@ -58,9 +56,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--ink)}
 @media (max-width:560px){.two{grid-template-columns:1fr}}
 .two label{display:block;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--grey)}
 .two input{width:100%;font:inherit;font-size:18px;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--line);padding:10px 0;border-radius:0}
-.check{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:16px;cursor:pointer}
-.check input{width:18px;height:18px;margin-top:4px;accent-color:var(--cobalt)}
-.hint{font-size:15px;color:var(--grey);margin:-6px 0 14px}
+.hint{font-size:15px;line-height:1.45;color:var(--grey);margin:-8px 0 14px;text-wrap:pretty}
 .btn{display:inline-flex;align-items:center;gap:10px;font:600 15px/1 var(--body);padding:16px 22px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .btn:hover{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
 .btn[disabled]{opacity:.5;cursor:wait}
@@ -81,12 +77,12 @@ textarea:focus,input:focus{outline:none;border-color:var(--ink)}
 
   <form class="card" id="fbForm" novalidate>
     <fieldset>
-      <legend>Your name and email<span class="opt">Leave blank to stay anonymous.</span></legend>
+      <legend>Your name and email</legend>
+      <p class="hint">Leave blank to stay anonymous.</p>
       <div class="two">
         <div><label for="name">Name</label><input id="name" autocomplete="name" maxlength="100"></div>
         <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="200"></div>
       </div>
-      <label class="check"><input type="checkbox" id="optin"> Add me to the mailing list for new class dates.</label>
       <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
     </fieldset>
 
@@ -198,14 +194,13 @@ $("#fbForm").addEventListener("submit", async e => {
     className: $("#classPick").value ? $("#classPick").selectedOptions[0].text : "",
     rating: pick("rating"), level: pick("level"), again: pick("again"),
     liked: $("#liked").value.trim(), change: $("#change").value.trim(), other: $("#other").value.trim(),
-    name: $("#name").value.trim(), email: $("#email").value.trim(), optin: $("#optin").checked,
+    name: $("#name").value.trim(), email: $("#email").value.trim(),
     website: $("#website").value
   };
   const err = t => { msg.className = "msg err"; msg.textContent = t; };
   const answered = d.rating || d.level || d.again || d.liked || d.change || d.other;
   if (!answered) return err("Answer at least one question before sending.");
   if (d.email && !emailOk(d.email)) return err("That email doesn't look right. Fix it or leave it blank.");
-  if (d.optin && (!d.name || !d.email)) return err("Add your name and email to join the mailing list.");
   if (!FEEDBACK_URL) return err("Feedback opens soon. For now, reply to my email or DM @jai.dance on Instagram.");
 
   btn.disabled = true; msg.className = "msg"; msg.textContent = "Sending…";
