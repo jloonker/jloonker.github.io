@@ -50,6 +50,8 @@ legend,.q{display:block;padding:0;font:700 20px/1.25 var(--display);font-stretch
 .chips input:focus-visible + span{outline:2px solid var(--cobalt);outline-offset:3px}
 .rate{display:inline-block}
 .scale{display:flex;justify-content:space-between;font-size:13px;color:var(--grey);margin-top:8px}
+select{width:100%;font:inherit;font-size:18px;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--line);padding:10px 28px 10px 0;border-radius:0;appearance:none;-webkit-appearance:none;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 6px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+select:focus{outline:none;border-color:var(--ink)}
 textarea{width:100%;min-height:110px;font:inherit;font-size:17px;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);padding:12px 14px;resize:vertical;border-radius:0}
 textarea:focus,input:focus{outline:none;border-color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -88,6 +90,10 @@ textarea:focus,input:focus{outline:none;border-color:var(--ink)}
       <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
     </fieldset>
 
+    <fieldset id="classQ">
+      <label class="q" for="classPick">Which class did you take?</label>
+      <select id="classPick"><option value="">Choose a class</option></select>
+    </fieldset>
     <fieldset>
       <legend>Overall, how was the class?</legend>
       <div class="rate"><div class="chips" role="radiogroup">
@@ -149,18 +155,28 @@ textarea:focus,input:focus{outline:none;border-color:var(--ink)}
   <p class="foot">You can also reply to my email or message <a href="https://www.instagram.com/jai.dance/">@jai.dance</a> on Instagram. <a href="/">Back to jai.dance</a></p>
 </div></main>
 
+<script src="/workshops.js"></script>
 <script>
 // Answers go to the "Feedback" tab of the jai.dance mailing list Google Sheet,
 // through the same Apps Script web app as the mailing list (apps-script/mailing-list.gs).
 // Leave FEEDBACK_URL "" to keep the form closed.
 const FEEDBACK_URL = "https://script.google.com/macros/s/AKfycbxiMkGAo2ad-iVHugREWwgT0QKOBcZi0qWPE_J95OybWj3a6L2kLR2pnKQWZLl3O3fcyg/exec";
 
-// Which class this feedback is for. Share /feedback?class=<id> to collect feedback for a later class.
-const CLASSES = {
-  "bollywood-hiphop-2026-12-06": "Bollywood Hip Hop · Dec 6, 2026"
-};
-const DEFAULT_CLASS = "bollywood-hiphop-2026-12-06";
-const classId = CLASSES[new URLSearchParams(location.search).get("class")] ? new URLSearchParams(location.search).get("class") : DEFAULT_CLASS;
+// "Which class did you take?" lists every class that has already happened, newest first,
+// from the shared workshop list in /workshops.js. Add a class there and it shows up here after it ends.
+// A link like /feedback?class=<id> picks that class for the person.
+const ALL = typeof WORKSHOPS !== "undefined" ? WORKSHOPS : [];
+const classEnd = w => new Date(`${w.mon} ${Number(w.day)}, ${w.year} ${w.end || "23:59"}`);
+const PAST = ALL.filter(w => w.day && classEnd(w) < new Date()).sort((a, b) => classEnd(b) - classEnd(a));
+const classLabel = w => `${w.title} · ${w.wk}, ${w.mon} ${Number(w.day)}`;
+(() => {
+  const sel = document.getElementById("classPick");
+  PAST.forEach(w => sel.add(new Option(classLabel(w), w.id)));
+  if (!PAST.length) { document.getElementById("classQ").hidden = true; return; }
+  const want = new URLSearchParams(location.search).get("class");
+  if (PAST.some(w => w.id === want)) sel.value = want;
+  else if (PAST.length === 1) sel.value = PAST[0].id;
+})();
 
 const $ = s => document.querySelector(s);
 const pick = n => (document.querySelector(`input[name="${n}"]:checked`) || {}).value || "";
@@ -178,7 +194,8 @@ $("#fbForm").addEventListener("submit", async e => {
   const msg = $("#msg"), btn = $("#sendBtn");
   const d = {
     kind: "feedback",
-    classId, className: CLASSES[classId],
+    classId: $("#classPick").value,
+    className: $("#classPick").value ? $("#classPick").selectedOptions[0].text : "",
     rating: pick("rating"), level: pick("level"), again: pick("again"),
     liked: $("#liked").value.trim(), change: $("#change").value.trim(), other: $("#other").value.trim(),
     name: $("#name").value.trim(), email: $("#email").value.trim(), optin: $("#optin").checked,
