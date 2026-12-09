@@ -88,14 +88,6 @@ textarea:focus,input:focus{outline:none;border-color:var(--ink)}
       <div class="scale"><span>Not great</span><span>Loved it</span></div></div>
     </fieldset>
 
-    <fieldset>
-      <legend>How was the pace?</legend>
-      <div class="chips">
-        <label><input type="radio" name="pace" value="Too slow"><span>Too slow</span></label>
-        <label><input type="radio" name="pace" value="About right"><span>About right</span></label>
-        <label><input type="radio" name="pace" value="Too fast"><span>Too fast</span></label>
-      </div>
-    </fieldset>
 
     <fieldset>
       <label class="q" for="liked">What did you like most?</label>
@@ -179,13 +171,13 @@ $("#fbForm").addEventListener("submit", async e => {
   const d = {
     kind: "feedback",
     classId, className: CLASSES[classId],
-    rating: pick("rating"), pace: pick("pace"), level: pick("level"), again: pick("again"),
+    rating: pick("rating"), level: pick("level"), again: pick("again"),
     liked: $("#liked").value.trim(), change: $("#change").value.trim(), other: $("#other").value.trim(),
     name: $("#name").value.trim(), email: $("#email").value.trim(), optin: $("#optin").checked,
     website: $("#website").value
   };
   const err = t => { msg.className = "msg err"; msg.textContent = t; };
-  const answered = d.rating || d.pace || d.level || d.again || d.liked || d.change || d.other;
+  const answered = d.rating || d.level || d.again || d.liked || d.change || d.other;
   if (!answered) return err("Answer at least one question before sending.");
   if (d.email && !emailOk(d.email)) return err("That email doesn't look right. Fix it or leave it blank.");
   if (d.optin && (!d.name || !d.email)) return err("Add your name and email to join the mailing list.");
