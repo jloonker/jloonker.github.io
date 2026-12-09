@@ -65,8 +65,11 @@ const FEEDBACK_HEADERS = ["Submitted", "Class", "Overall (1-5)", "Pace", "Liked 
 
 function saveFeedback(d) {
   const oneOf = function (v, list) { return list.indexOf(v) >= 0 ? v : ""; };
+  // Every question is optional, but skip completely empty submissions.
   const rating = oneOf(String(d.rating), ["1", "2", "3", "4", "5"]);
-  if (!rating) return ContentService.createTextOutput("invalid");
+  if (!rating && !d.pace && !d.level && !d.again && !clean(d.liked, 1) && !clean(d.change, 1) && !clean(d.other, 1)) {
+    return ContentService.createTextOutput("invalid");
+  }
   let email = clean(d.email, 200);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) email = "";
   const name = clean(d.name, 100);
@@ -76,7 +79,7 @@ function saveFeedback(d) {
   sheet.appendRow([
     new Date(),
     clean(d.className, 100),
-    Number(rating),
+    rating ? Number(rating) : "",
     oneOf(d.pace, ["Too slow", "About right", "Too fast"]),
     clean(d.liked, 2000),
     clean(d.change, 2000),
