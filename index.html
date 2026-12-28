@@ -212,6 +212,12 @@ a.fw-card:hover .fw-meta h3{color:var(--cobalt)}
 .ws-past-card{cursor:default}
 .ws-past-card .fw-photo{position:relative}
 .ws-past-card .fw-photo img{filter:grayscale(1) contrast(.9);opacity:.5}
+.ws-past-play{appearance:none;display:block;padding:0;color:inherit;font:inherit;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.ws-past-play video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+.ws-past-play.playing video{opacity:1}
+.ws-past-play:hover,.ws-past-play.playing{border-color:var(--ink)}
+.ws-past-play:focus-visible{outline-offset:-4px}
+.ws-past-tag{position:absolute;left:12px;bottom:12px;padding:6px 11px;background:var(--ink);color:#fff;font:600 13px/1.2 var(--body)}
 .ws-past-card .ph-date{position:absolute;inset:0;display:grid;place-content:center;font:800 64px/.9 var(--display);font-stretch:118%;opacity:.4}
 
 /* Join */
@@ -572,13 +578,34 @@ if (PAST.length) {
   const track = $("#wsPast");
   track.innerHTML = PAST.map(w => `
   <article class="fw-card ws-past-card" style="--r:.8">
-    <div class="fw-photo">
+    <${w.video ? `button type="button" data-clip aria-pressed="false" aria-label="Play class video: ${esc(w.title)}, ${esc(w.mon)} ${Number(w.day)}, ${esc(w.year)}"` : "div"} class="fw-photo${w.video ? " ws-past-play" : ""}">
       ${w.flyer
         ? `<img src="${esc(w.flyerSmall || w.flyer)}" alt="${esc(w.title)} flyer, ${esc(w.mon)} ${Number(w.day)}, ${esc(w.year)} (past workshop)" loading="lazy" decoding="async">`
         : `<span class="ph-date">${esc(w.day || "")}</span>`}
-    </div>
+      ${w.video ? `<video src="${esc(w.video)}" muted loop playsinline preload="none" aria-hidden="true"></video><span class="ws-past-tag" aria-hidden="true">▶ Watch</span>` : ""}
+    </${w.video ? "button" : "div"}>
   </article>`).join("");
   $("#wsPastWrap").hidden = false;
+  // Class video on a past tile: hover plays it muted; click or tap plays it with sound, again to stop.
+  track.querySelectorAll("[data-clip]").forEach(tile => {
+    const v = tile.querySelector("video"), tag = tile.querySelector(".ws-past-tag");
+    const calm = matchMedia("(prefers-reduced-motion:reduce)");
+    let on = false, hover = false, sound = false;
+    const label = () => {
+      tag.textContent = !on ? "▶ Watch" : sound ? "Sound on" : "Click for sound";
+      tile.setAttribute("aria-pressed", String(sound));
+    };
+    const stop = () => { on = sound = false; v.pause(); tile.classList.remove("playing"); label(); };
+    const play = withSound => {
+      on = true; sound = withSound; v.muted = !withSound; label();
+      v.play().catch(e => { if (e.name !== "AbortError") stop(); });
+    };
+    v.addEventListener("playing", () => { if (on) tile.classList.add("playing"); });
+    tile.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; hover = true; if (!on && !calm.matches) play(false); });
+    tile.addEventListener("pointerleave", e => { if (e.pointerType !== "mouse") return; hover = false; if (!sound) stop(); });
+    tile.addEventListener("click", () => { if (!sound) play(true); else if (hover && !calm.matches) play(false); else stop(); });
+    new IntersectionObserver(([x]) => { if (!x.isIntersecting && on) stop(); }).observe(tile);
+  });
   const prev = $("#wpPrev"), next = $("#wpNext");
   const step = () => { const c = track.querySelector(".fw-card"); return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth; };
   const update = () => {
