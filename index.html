@@ -202,7 +202,7 @@ a.fw-card:hover .fw-meta h3{color:var(--cobalt)}
 .multi .price{font-size:30px}
 @media (max-width:860px){.ws{grid-template-columns:1fr;gap:28px}.ws-flyer,.ws-body{grid-column:1 / -1}.ws-flyer{max-width:520px;width:100%;justify-self:center}}
 @media (prefers-reduced-motion:reduce){.ws-flyer,.ws-flyer:hover{transition:none;transform:none}}
-/* Past workshops: a carousel like Featured work, flyers grayed out, "Sold out" stamp when soldOut is set */
+/* Past workshops: a carousel of grayed-out flyers, no text */
 .ws-past-wrap{margin-top:clamp(56px,7vw,96px)}
 .ws-past-wrap[hidden]{display:none}
 .ws-list:has(.ws-empty)+.ws-past-wrap{margin-top:clamp(16px,2vw,28px)}
@@ -213,9 +213,6 @@ a.fw-card:hover .fw-meta h3{color:var(--cobalt)}
 .ws-past-card .fw-photo{position:relative}
 .ws-past-card .fw-photo img{filter:grayscale(1) contrast(.9);opacity:.5}
 .ws-past-card .ph-date{position:absolute;inset:0;display:grid;place-content:center;font:800 64px/.9 var(--display);font-stretch:118%;opacity:.4}
-.ws-past-card .stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);padding:10px 18px;border:2px solid var(--ink);background:rgba(255,255,255,.88);color:var(--ink);font:800 20px/1 var(--display);font-stretch:118%;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.ws-past-card .fw-meta{border-bottom-color:var(--line)}
-.ws-past-card .fw-meta h3{color:var(--grey)}
 
 /* Join */
 .join{background:var(--cobalt);color:#fff}
@@ -577,13 +574,8 @@ if (PAST.length) {
   <article class="fw-card ws-past-card" style="--r:.8">
     <div class="fw-photo">
       ${w.flyer
-        ? `<img src="${esc(w.flyerSmall || w.flyer)}" alt="${esc(w.title)} flyer (past workshop)" loading="lazy" decoding="async">`
+        ? `<img src="${esc(w.flyerSmall || w.flyer)}" alt="${esc(w.title)} flyer, ${esc(w.mon)} ${Number(w.day)}, ${esc(w.year)} (past workshop)" loading="lazy" decoding="async">`
         : `<span class="ph-date">${esc(w.day || "")}</span>`}
-      ${w.soldOut ? `<span class="stamp">Sold out</span>` : ""}
-    </div>
-    <div class="fw-meta">
-      <div class="fw-top"><h3>${esc(w.title)}</h3><time>${esc(w.mon)} ${Number(w.day)}, ${esc(w.year)}</time></div>
-      <p>${esc(w.place)}${w.soldOut ? " · Sold out. Thank you to everyone who came!" : ""}</p>
     </div>
   </article>`).join("");
   $("#wsPastWrap").hidden = false;
