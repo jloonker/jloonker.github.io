@@ -5,7 +5,7 @@ const WORKSHOPS = [
   /* checkout: the Stripe Payment Link for this class. Leave "" until it's ready.
      price / spots: set to null to hide them. cap: total spots (shown as "Only N spots"; Stripe stops sales at the cap).
      flyer: a 4:5 image (1080x1350) in /flyers/. flyerSmall: optional 720x900 copy for phones. Leave flyer out to show the date instead.
-     video: optional 4:5 recap clip in /videos/. Plays on the class's tile under "Past workshops" (hover = muted, click = sound).
+     video: optional 4:5 recap clip in /videos/. Plays on the class's tile under "Past workshops" (hover = muted preview, click = opens a window with sound).
      Once a class's end time passes it moves to "Past workshops" (grayed-out flyer only). */
   {id:"bollywood-hiphop-2027-01-10", day:"10", mon:"Jan", wk:"Sun", year:2027,
    start:"15:30", end:"17:30", title:"Bollywood Hip Hop", style:"Bollywood × Hip Hop", level:"Beginner",
